@@ -1,0 +1,2173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pay钱包 · 前端演示</title>
+  <style>
+    :root {
+      --topbar-bg: #4c1d95;
+      --page-bg: #fbfaf7;
+      --card-bg: #ffffff;
+      --banner-bg: #ede9fe;
+      --amount-blue: #7c3aed;
+      --text-main: #17181a;
+      --icon-circle: #f4f3ef;
+      --icon-blue: #4c1d95;
+      --green: #0f9d58;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
+      background-color: #e5e7eb;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Segoe UI", Roboto, sans-serif;
+      color: var(--text-main);
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background-color: var(--page-bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+    }
+
+    .topbar {
+      height: 62px;
+      background-color: var(--topbar-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      color: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .topbar-btn:active {
+      background-color: rgba(255, 255, 255, 0.16);
+      transform: scale(0.92);
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 6px 14px;
+      border-radius: 20px;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .brand-logo:active {
+      background-color: rgba(255, 255, 255, 0.14);
+      transform: scale(0.96);
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-style: italic;
+      font-weight: 900;
+      font-size: 25px;
+      color: #b9d6ff;
+      text-shadow: 1px 1px 0 #ffffff;
+      transform: skewX(-8deg);
+    }
+
+    .brand-text {
+      font-size: 19px;
+      color: #ffffff;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .top-avatar-mini {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #ffffff22;
+      border: 1.5px solid #ffffffaa;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .top-avatar-mini.show {
+      display: inline-flex;
+    }
+
+    .top-avatar-mini img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .main-content {
+      padding: 24px 16px 30px;
+      flex: 1;
+    }
+
+    .receipt-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      border: 1px solid #e6e8eb;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+      overflow: hidden;
+      margin-bottom: 22px;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .receipt-card:active {
+      transform: scale(0.988);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .banner {
+      width: 100%;
+      height: 168px;
+      background-color: var(--banner-bg);
+      overflow: hidden;
+    }
+
+    .banner svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .card-body {
+      padding: 26px 24px 32px;
+    }
+
+    .amount {
+      font-size: 46px;
+      font-weight: 600;
+      color: var(--amount-blue);
+      letter-spacing: -0.5px;
+      line-height: 1.15;
+      word-break: break-all;
+      font-family: "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .subtitle {
+      margin-top: 18px;
+      font-size: 18px;
+      color: #1f2937;
+    }
+
+    .sender-row {
+      margin-top: 52px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      color: #111827;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: #6c4ab6;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      text-transform: uppercase;
+      overflow: hidden;
+    }
+
+    .avatar img,
+    .drawer-avatar img,
+    .tx-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 50%;
+    }
+
+    .sender-name {
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 4px 2px 22px;
+      text-align: center;
+    }
+
+    .action-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+    }
+
+    .action-icon-wrap {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background-color: var(--icon-circle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--icon-blue);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    .action-item:active .action-icon-wrap {
+      transform: scale(0.92);
+      background-color: #e8e6df;
+    }
+
+    .action-label {
+      font-size: 14px;
+      color: #27272a;
+      line-height: 1.3;
+      max-width: 86px;
+    }
+
+    .overview-card {
+      background: linear-gradient(135deg, #002f87 0%, #0057b8 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 18px 18px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 22px rgba(0, 47, 135, 0.22);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .overview-card:active {
+      transform: scale(0.985);
+    }
+
+    .overview-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .overview-label {
+      font-size: 13px;
+      opacity: 0.88;
+      letter-spacing: 0.2px;
+    }
+
+    .overview-badge {
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .overview-amount {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      line-height: 1.2;
+      font-family: "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .overview-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    .overview-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .metric-box {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 8px 8px;
+    }
+
+    .metric-title {
+      font-size: 11px;
+      opacity: 0.8;
+    }
+
+    .metric-val {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+
+    .overview-link {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: #d8e6ff;
+    }
+
+    .records-section {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #e6e8eb;
+      padding: 16px 14px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+    }
+
+    .records-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .records-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .records-currency {
+      font-size: 12px;
+      color: #0070ba;
+      background: #eef6fc;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .filter-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #f3f4f6;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .filter-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 4px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #4b5563;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .filter-btn.active {
+      background: #ffffff;
+      color: #002f87;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 6px;
+      border-bottom: 1px solid #f1f3f5;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .tx-item:last-child { border-bottom: none; }
+    .tx-item:active { background: #f8fafc; }
+
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tx-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .tx-info { min-width: 0; }
+
+    .tx-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #111827;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-sub {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .tx-amount {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tx-amount.in { color: var(--green); }
+    .tx-amount.out { color: #111827; }
+
+    .tx-type {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.42);
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translate(-50%, 105%);
+      width: 100%;
+      max-width: 430px;
+      max-height: 84vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 20px 20px 0 0;
+      z-index: 60;
+      padding: 18px 20px 28px;
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18);
+      transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .sheet.show { transform: translate(-50%, 0); }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 4px;
+      background: #d1d5db;
+      margin: 0 auto 14px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .sheet-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .sheet-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: #f3f4f6;
+      color: #4b5563;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 82vw;
+      max-width: 330px;
+      background: #ffffff;
+      z-index: 70;
+      transform: translateX(-105%);
+      transition: transform 0.24s ease;
+      box-shadow: 8px 0 30px rgba(0, 0, 0, 0.16);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 18px;
+    }
+
+    .drawer.show { transform: translateX(0); }
+
+    .drawer-top {
+      padding-bottom: 18px;
+      border-bottom: 1px solid #eef0f3;
+      margin-bottom: 14px;
+    }
+
+    .drawer-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .drawer-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #002f87;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .drawer-name { font-weight: 700; font-size: 16px; }
+
+    .drawer-sub {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 3px;
+    }
+
+    .drawer-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 13px 10px;
+      border-radius: 10px;
+      font-size: 15px;
+      color: #1f2937;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: inherit;
+    }
+
+    .drawer-item:active { background: #f3f4f6; }
+
+    .detail-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border-radius: 10px;
+    }
+
+    .detail-label {
+      color: #6b7280;
+      flex-shrink: 0;
+    }
+
+    .detail-val {
+      color: #111827;
+      font-weight: 600;
+      text-align: right;
+      word-break: break-all;
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px;
+      border-radius: 12px;
+      border: none;
+      background: #0070ba;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-primary:active {
+      background: #005c99;
+      transform: scale(0.99);
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-top: 5px;
+      outline: none;
+      font-family: inherit;
+      user-select: text;
+      background: #fff;
+    }
+
+    .input-field:focus { border-color: #0070ba; }
+
+    .qr-box {
+      width: 190px;
+      height: 190px;
+      margin: 14px auto;
+      border-radius: 14px;
+      border: 1px solid #e5e7eb;
+      padding: 12px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(13, 1fr);
+      grid-template-rows: repeat(13, 1fr);
+      gap: 1.5px;
+    }
+
+    .qr-cell { background: #ffffff; }
+    .qr-cell.on { background: #111827; }
+
+    .barcode {
+      height: 72px;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 3px;
+      margin: 16px 0;
+      padding: 10px 14px;
+      background: #f9fafb;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .bar-line { background: #111827; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f3f4f6;
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #4b5563;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: #002f87;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .card-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #002f87, #0057b8);
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .card-item-sub {
+      font-size: 12px;
+      opacity: 0.8;
+      margin-top: 4px;
+    }
+
+    .mini-delete {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .more-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .more-tile {
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 14px 12px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1f2937;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .more-tile:active {
+      background: #eef2ff;
+      transform: scale(0.98);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 82px;
+      transform: translate(-50%, 16px);
+      background: rgba(17, 24, 39, 0.92);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .secret-editor {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .secret-editor.show { display: flex; }
+
+    .secret-box {
+      width: 100%;
+      max-width: 430px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #111827;
+      color: #f9fafb;
+      border-radius: 18px 18px 0 0;
+      padding: 16px 16px 24px;
+    }
+
+    .secret-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .secret-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+
+    .secret-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .secret-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .secret-btn.gray { background: #374151; }
+    .secret-btn.red { background: #b91c1c; }
+    .secret-btn.green { background: #047857; }
+
+    .secret-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .secret-field {
+      margin-bottom: 8px;
+    }
+
+    .secret-field label {
+      display: block;
+      font-size: 11px;
+      color: #9ca3af;
+      margin-bottom: 3px;
+    }
+
+    .secret-field input,
+    .secret-field select {
+      width: 100%;
+      padding: 8px 9px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      background: #1f2937;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      user-select: text;
+    }
+
+    .secret-section-title {
+      font-size: 13px;
+      color: #93c5fd;
+      margin: 12px 0 8px;
+      border-top: 1px solid #374151;
+      padding-top: 10px;
+      font-weight: 700;
+    }
+
+    /* 头像上传区样式 */
+    .avatar-upload-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+
+    .avatar-preview {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #111827;
+      border: 1px solid #4b5563;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #9ca3af;
+      flex-shrink: 0;
+    }
+
+    .avatar-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-upload-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .avatar-upload-actions label.btn,
+    .avatar-upload-actions button.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 9px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      color: #fff;
+      background: #2563eb;
+      font-family: inherit;
+    }
+
+    .avatar-upload-actions button.btn.clear {
+      background: #4b5563;
+    }
+
+    .avatar-upload-actions input[type="file"] {
+      display: none;
+    }
+
+    .edit-tx-row {
+      background: #1f2937;
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 8px;
+      border: 1px solid #374151;
+    }
+
+    .edit-tx-line {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 0.9fr;
+      gap: 6px;
+    }
+
+    .edit-tx-line input,
+    .edit-tx-line select {
+      width: 100%;
+      padding: 7px;
+      border-radius: 7px;
+      border: 1px solid #4b5563;
+      background: #111827;
+      color: #fff;
+      font-size: 12px;
+      user-select: text;
+    }
+
+    .hidden { display: none !important; }
+  
+    .demo-watermark{position:fixed;inset:0;z-index:9999;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .demo-watermark span{transform:rotate(-28deg);font-size:64px;font-weight:900;letter-spacing:8px;color:rgba(76,29,149,.13);white-space:nowrap}
+    .demo-strip{background:#f59e0b;color:#111827;text-align:center;font-size:13px;font-weight:700;padding:7px 10px;position:sticky;top:62px;z-index:19}
+</style>
+</head>
+<body>
+
+  <div class="phone-frame">
+    <header class="topbar">
+      <button class="topbar-btn" id="menuBtn" aria-label="菜单">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M3 6H21M3 12H21M3 18H21" stroke="#D8E6FF" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <div class="brand-logo" id="brandBtn" title="长按">
+        <span class="brand-mark" id="brandMarkEl">P</span>
+        <span class="top-avatar-mini" id="topAvatarMini"><img id="topAvatarMiniImg" alt="头像" /></span>
+        <span class="brand-text" id="displayBrand">Pay钱包</span>
+      </div>
+
+      <button class="topbar-btn" id="bellBtn" aria-label="通知">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M18 15V10C18 6.68629 15.3137 4 12 4C8.68629 4 6 6.68629 6 10V15L4.5 17.5H19.5L18 15Z" fill="#D8E6FF"/>
+          <path d="M10 19C10.4 20.2 11.1 21 12 21C12.9 21 13.6 20.2 14 19" stroke="#D8E6FF" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </header>
+
+    <div class="demo-strip">前端演示作品 · DEMO · 页面数据均为虚构</div>
+    <main class="main-content">
+      <section class="receipt-card" id="receiptCard">
+        <div class="banner">
+          <svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <path d="M98 16 L104 34 L122 40 L104 46 L98 64 L92 46 L74 40 L92 34 Z" fill="#FFBF00"/>
+            <path d="M73 52 L76 61 L85 64 L76 67 L73 76 L70 67 L61 64 L70 61 Z" fill="#FFBF00"/>
+            <path d="M305 68 L312 88 L332 95 L312 102 L305 122 L298 102 L278 95 L298 88 Z" fill="#FFBF00"/>
+            <path d="M329 110 L332 119 L341 122 L332 125 L329 134 L326 125 L317 122 L326 119 Z" fill="#FFBF00"/>
+
+            <path d="M236 108 C232 78, 242 48, 256 50 C270 52, 272 82, 265 110 Z" fill="#6F4629"/>
+            <path d="M145 190 C144 158, 152 134, 165 130 C179 126, 198 128, 218 126 C232 125, 240 138, 236 156 C233 170, 226 181, 222 190 Z" fill="#7C5030"/>
+            <path d="M138 122 C136 92, 150 78, 165 84 C180 90, 184 112, 180 130 C175 140, 150 142, 138 122 Z" fill="#6F4629"/>
+            <path d="M180 120 C182 96, 204 90, 218 102 C229 112, 226 132, 212 142 C198 151, 178 140, 180 120 Z" fill="#8A5A36"/>
+            <path d="M154 150 C162 136, 186 140, 196 158 C203 170, 200 182, 194 190 L164 190 C156 178, 150 162, 154 150 Z" fill="#6A4226" opacity="0.55"/>
+
+            <circle cx="202" cy="74" r="48" fill="#F3B700"/>
+            <circle cx="202" cy="74" r="41" fill="#FFCB05"/>
+            <circle cx="202" cy="74" r="45" stroke="#FFE066" stroke-width="2.5" fill="none" opacity="0.8"/>
+            <circle cx="192" cy="62" r="18" fill="#FFE066" opacity="0.35"/>
+          </svg>
+        </div>
+
+        <div class="card-body">
+          <div class="amount" id="displayAmount">US$1,051.09</div>
+          <div class="subtitle" id="displaySubtitle">您收到了一笔付款。</div>
+
+          <div class="sender-row">
+            <div class="avatar" id="displayAvatar">JB</div>
+            <div class="sender-name" id="displaySender">来自John Pierre Eruera Black</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="action-grid">
+        <button class="action-item" id="btnReceivePay">
+          <div class="action-icon-wrap">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <path d="M7 7H19L16 4M17 17H5L8 20" stroke="#002F87" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="action-label">收付款</span>
+        </button>
+
+        <button class="action-item" id="btnBankCard">
+          <div class="action-icon-wrap">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <path d="M4 10H20L12 4L4 10Z" stroke="#002F87" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M6 10V18M10 10V18M14 10V18M18 10V18M4 20H20" stroke="#002F87" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="17.5" cy="16.5" r="4.5" fill="#F4F3EF" stroke="#002F87" stroke-width="2"/>
+              <path d="M17.5 14.8V18.2M15.8 16.5H19.2" stroke="#002F87" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="action-label">添加卡或银行账户</span>
+        </button>
+
+        <button class="action-item" id="btnTransferCN">
+          <div class="action-icon-wrap">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <path d="M7 7H19L16 4M17 17H5L8 20" stroke="#002F87" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="action-label">US结算</span>
+        </button>
+
+        <button class="action-item" id="btnMore">
+          <div class="action-icon-wrap">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="5.5" r="2" fill="#002F87"/>
+              <circle cx="12" cy="12" r="2" fill="#002F87"/>
+              <circle cx="12" cy="18.5" r="2" fill="#002F87"/>
+            </svg>
+          </div>
+          <span class="action-label">更多</span>
+        </button>
+      </section>
+
+      <section class="overview-card" id="overviewCard">
+        <div class="overview-top">
+          <span class="overview-label">资金总收入（累计入账）</span>
+          <span class="overview-badge">US$ · USD 结算</span>
+        </div>
+        <div class="overview-amount" id="overviewTotalIncome">US$11,847.64</div>
+        <div class="overview-sub" id="overviewSubText">客户付款 7 笔 · 美元账户正常</div>
+
+        <div class="overview-metrics">
+          <div class="metric-box">
+            <div class="metric-title">客户付款</div>
+            <div class="metric-val" id="metricIncome">US$11,847.64</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-title">我的付款</div>
+            <div class="metric-val" id="metricExpense">US$465.60</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-title">净收入 / 余额</div>
+            <div class="metric-val" id="metricNet">US$11,382.04</div>
+          </div>
+        </div>
+
+        <div class="overview-link">
+          <span>查看资金总收入报表</span>
+          <span>›</span>
+        </div>
+      </section>
+
+      <section class="records-section">
+        <div class="records-head">
+          <div class="records-title">交易账单记录</div>
+          <div class="records-currency">US$ · USD 结算</div>
+        </div>
+
+        <div class="filter-tabs">
+          <button class="filter-btn active" data-filter="all">全部</button>
+          <button class="filter-btn" data-filter="in">客户付款</button>
+          <button class="filter-btn" data-filter="out">我的付款</button>
+        </div>
+
+        <div class="tx-list" id="txList"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+
+  <aside class="drawer" id="drawer">
+    <div class="drawer-top">
+      <div class="drawer-user">
+        <div class="drawer-avatar" id="drawerAvatar">JB</div>
+        <div>
+          <div class="drawer-name">Pay钱包账户</div>
+          <div class="drawer-sub">US$ 美元账户 · 结算正常</div>
+        </div>
+      </div>
+    </div>
+    <button class="drawer-item" data-menu="home">首页账单 <span>›</span></button>
+    <button class="drawer-item" data-menu="income">资金总收入报表 <span>›</span></button>
+    <button class="drawer-item" data-menu="history">全部交易记录 <span>›</span></button>
+    <button class="drawer-item" data-menu="security">安全中心 <span>›</span></button>
+    <button class="drawer-item" data-menu="about">关于账户 <span>›</span></button>
+  </aside>
+
+  <div class="sheet" id="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title" id="sheetTitle">详情</div>
+      <button class="sheet-close" id="sheetClose">✕</button>
+    </div>
+    <div id="sheetContent"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- 快捷上传照片隐藏 input -->
+  <input type="file" accept="image/*" id="quickAvatarFile" class="hidden" />
+
+  <!-- 隐蔽编辑面板 -->
+  <div class="secret-editor" id="secretEditor">
+    <div class="secret-box">
+      <div class="secret-head">
+        <div class="secret-title">参数设置</div>
+        <div class="secret-actions">
+          <button class="secret-btn red" id="btnResetData">重置</button>
+          <button class="secret-btn" id="btnSaveSecret">保存并隐藏</button>
+        </div>
+      </div>
+
+      <!-- 头像照片上传区 -->
+      <div class="secret-section-title" style="margin-top:0;border-top:none;padding-top:0;">头像照片上传</div>
+
+      <div class="avatar-upload-row">
+        <div class="avatar-preview" id="previewCardAvatar">主卡</div>
+        <div class="avatar-upload-actions">
+          <label class="btn" for="uploadCardAvatar">主卡头像照片</label>
+          <input type="file" accept="image/*" id="uploadCardAvatar" />
+          <button class="btn clear" type="button" id="clearCardAvatar">恢复字母</button>
+        </div>
+      </div>
+
+      <div class="avatar-upload-row">
+        <div class="avatar-preview" id="previewDrawerAvatar">账户</div>
+        <div class="avatar-upload-actions">
+          <label class="btn" for="uploadDrawerAvatar">抽屉账户头像</label>
+          <input type="file" accept="image/*" id="uploadDrawerAvatar" />
+          <button class="btn clear" type="button" id="clearDrawerAvatar">恢复字母</button>
+        </div>
+      </div>
+
+      <div class="avatar-upload-row">
+        <div class="avatar-preview" id="previewTopAvatar">顶栏</div>
+        <div class="avatar-upload-actions">
+          <label class="btn" for="uploadTopAvatar">顶栏头像（显示在Pay旁）</label>
+          <input type="file" accept="image/*" id="uploadTopAvatar" />
+          <button class="btn clear" type="button" id="clearTopAvatar">清除</button>
+        </div>
+      </div>
+
+      <div class="secret-grid">
+        <div class="secret-field">
+          <label>顶部品牌</label>
+          <input type="text" id="editBrand" />
+        </div>
+        <div class="secret-field">
+          <label>主卡字母缩写（未上传照片时显示）</label>
+          <input type="text" id="editAvatar" maxlength="3" />
+        </div>
+      </div>
+
+      <div class="secret-field">
+        <label>主卡金额（US$）</label>
+        <input type="text" id="editAmount" />
+      </div>
+
+      <div class="secret-field">
+        <label>主卡提示语</label>
+        <input type="text" id="editSubtitle" />
+      </div>
+
+      <div class="secret-field">
+        <label>主卡付款人</label>
+        <input type="text" id="editSender" />
+      </div>
+
+      <div class="secret-field">
+        <label>累计总收入手动覆盖（US$，留空则自动按交易汇总）</label>
+        <input type="text" id="editManualIncome" placeholder="例如 US$128,600.00" />
+      </div>
+
+      <div class="secret-section-title">交易记录（客户付款 / 我的付款）</div>
+      <div id="editTxContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_STATE = {
+      brand: 'Pay钱包',
+      avatar: 'JB',
+      avatarPhoto: '',
+      drawerAvatarPhoto: '',
+      topAvatarPhoto: '',
+      amount: 'US$1,051.09',
+      subtitle: '您收到了一笔付款。',
+      sender: '来自John Pierre Eruera Black',
+      manualTotalIncome: '',
+      cards: [{ id: 1, bank: 'US Bank (USD)', tail: '8842' }],
+      qrPattern: 0,
+      receiveTab: 'collect',
+      transferMethod: 'US Bank USD(模拟)',
+      filter: 'all',
+      transactions: [
+        { id: 101, name: 'John Pierre Eruera Black', amount: 'US$1,051.09', type: 'in', time: '刚刚', note: '客户付款' },
+        { id: 102, name: 'Michael Anderson', amount: 'US$2,480.00', type: 'in', time: '2小时前', note: '客户付款' },
+        { id: 103, name: 'Sophia Martinez', amount: 'US$865.50', type: 'in', time: '今天 14:20', note: '客户付款' },
+        { id: 104, name: 'David Kowalski', amount: 'US$3,200.00', type: 'in', time: '昨天 18:05', note: '客户付款' },
+        { id: 105, name: 'Emily Watson', amount: 'US$1,740.25', type: 'in', time: '昨天 11:30', note: '客户付款' },
+        { id: 106, name: 'Lucas Oliveira', amount: 'US$990.00', type: 'in', time: '12月23日', note: '客户付款' },
+        { id: 107, name: 'Daniel Kim', amount: 'US$1,520.80', type: 'in', time: '12月22日', note: '客户付款' },
+        { id: 201, name: 'Cloud Hosting US Ltd', amount: 'US$320.00', type: 'out', time: '今天 10:15', note: '我的付款' },
+        { id: 202, name: 'Global Express Logistics', amount: 'US$145.60', type: 'out', time: '12月21日', note: '我的付款' }
+      ]
+    };
+
+    const STORAGE_KEY = 'wanda_wallet_demo_state_v1';
+    let state = loadState();
+
+    const $ = (id) => document.getElementById(id);
+    const overlay = $('overlay');
+    const sheet = $('sheet');
+    const sheetTitle = $('sheetTitle');
+    const sheetContent = $('sheetContent');
+    const drawer = $('drawer');
+
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefault();
+        const parsed = JSON.parse(raw);
+        return { ...cloneDefault(), ...parsed };
+      } catch (e) {
+        return cloneDefault();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('本地空间不足，照片可能未保存');
+      }
+    }
+
+    function parseUS(val) {
+      if (!val) return 0;
+      const s = String(val).replace(/^(US\$|\$|USD\s*)/i, '').replace(/,/g, '').trim();
+      const num = parseFloat(s);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function formatUSNumber(num) {
+      return 'US$' + Number(num || 0).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatUS(val) {
+      if (!val) return 'US$0.00';
+      const s = String(val).trim();
+      const cleaned = s.replace(/^(US\$|\$|USD\s*)/i, '').replace(/,/g, '');
+      const num = parseFloat(cleaned);
+      if (isNaN(num)) return s.startsWith('US$') ? s : 'US$' + s;
+      return formatUSNumber(num);
+    }
+
+    function getInitials(name) {
+      const clean = (name || 'Pay').replace(/^来自/, '').trim();
+      const parts = clean.split(/\s+/).filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return clean.slice(0, 2).toUpperCase();
+    }
+
+    /* 图片压缩为 256x256 JPEG，节省 localStorage */
+    function compressImageToDataURL(file, maxSize = 256) {
+      return new Promise((resolve, reject) => {
+        if (!file) return reject(new Error('empty file'));
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('read error'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('image decode error'));
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width;
+            let h = img.height;
+            const scale = Math.min(1, maxSize / Math.max(w, h));
+            w = Math.max(1, Math.round(w * scale));
+            h = Math.max(1, Math.round(h * scale));
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.85));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function computeTotals() {
+      let income = 0;
+      let expense = 0;
+      let inCount = 0;
+      let outCount = 0;
+
+      state.transactions.forEach(tx => {
+        const amt = parseUS(tx.amount);
+        if (tx.type === 'in') {
+          income += amt;
+          inCount += 1;
+        } else {
+          expense += amt;
+          outCount += 1;
+        }
+      });
+
+      const manualRaw = (state.manualTotalIncome || '').trim();
+      const manualNum = manualRaw ? parseUS(manualRaw) : null;
+      const displayIncome = (manualNum !== null && manualNum > 0) ? manualNum : income;
+      const net = Math.max(0, displayIncome - expense);
+
+      return { income, displayIncome, expense, net, inCount, outCount };
+    }
+
+    const AVATAR_COLORS = ['#6c4ab6', '#0070ba', '#0f9d58', '#c2410c', '#334155', '#be185d', '#0f766e'];
+
+    function renderAvatarElement(el, photo, textInitial) {
+      if (!el) return;
+      el.innerHTML = '';
+      if (photo) {
+        const img = document.createElement('img');
+        img.src = photo;
+        img.alt = '头像';
+        el.appendChild(img);
+        el.style.backgroundColor = '#ffffff';
+      } else {
+        el.textContent = (textInitial || 'P').toUpperCase();
+        if (el.id === 'displayAvatar') el.style.backgroundColor = '#6c4ab6';
+        if (el.id === 'drawerAvatar') el.style.backgroundColor = '#002f87';
+      }
+    }
+
+    function renderMainCard() {
+      $('displayBrand').textContent = state.brand || 'Pay钱包';
+      $('displayAmount').textContent = formatUS(state.amount || 'US$0.00');
+      $('displaySubtitle').textContent = state.subtitle || '';
+      $('displaySender').textContent = state.sender || '';
+
+      // 主卡头像
+      renderAvatarElement($('displayAvatar'), state.avatarPhoto, state.avatar || getInitials(state.sender));
+      // 抽屉头像
+      renderAvatarElement($('drawerAvatar'), state.drawerAvatarPhoto, state.avatar || 'P');
+
+      // 顶部栏头像
+      const miniWrap = $('topAvatarMini');
+      const miniImg = $('topAvatarMiniImg');
+      const markEl = $('brandMarkEl');
+      if (state.topAvatarPhoto) {
+        miniImg.src = state.topAvatarPhoto;
+        miniWrap.classList.add('show');
+        markEl.classList.add('hidden');
+      } else {
+        miniWrap.classList.remove('show');
+        markEl.classList.remove('hidden');
+      }
+    }
+
+    function renderOverview() {
+      const t = computeTotals();
+      $('overviewTotalIncome').textContent = formatUSNumber(t.displayIncome);
+      $('overviewSubText').textContent = `客户付款 ${t.inCount} 笔 · 我的付款 ${t.outCount} 笔 · US$ 美元账户正常`;
+      $('metricIncome').textContent = formatUSNumber(t.displayIncome);
+      $('metricExpense').textContent = formatUSNumber(t.expense);
+      $('metricNet').textContent = formatUSNumber(t.net);
+    }
+
+    function renderTransactions() {
+      const listEl = $('txList');
+      const filter = state.filter || 'all';
+      const filtered = state.transactions.filter(tx => filter === 'all' ? true : tx.type === filter);
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div style="padding:16px;text-align:center;color:#6b7280;font-size:14px;">暂无记录</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((tx, idx) => {
+        const isIn = tx.type === 'in';
+        const color = AVATAR_COLORS[(tx.id + idx) % AVATAR_COLORS.length];
+        const initials = getInitials(tx.name);
+        const amountText = isIn ? `+ ${formatUS(tx.amount)}` : `- ${formatUS(tx.amount)}`;
+        const displayName = isIn ? tx.name : `我的付款 · ${tx.name}`;
+        return `
+          <div class="tx-item" data-tx-id="${tx.id}">
+            <div class="tx-left">
+              <div class="tx-avatar" style="background:${color};">${initials}</div>
+              <div class="tx-info">
+                <div class="tx-name">${displayName}</div>
+                <div class="tx-sub">${tx.time || ''} · ${tx.note || (isIn ? '客户付款' : '我的付款')}</div>
+              </div>
+            </div>
+            <div class="tx-right">
+              <div class="tx-amount ${isIn ? 'in' : 'out'}">${amountText}</div>
+              <div class="tx-type">${isIn ? '已收款 · US结算' : '已付款 · US结算'}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.tx-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const id = Number(el.dataset.txId);
+          const tx = state.transactions.find(t => t.id === id);
+          if (tx) openTxDetail(tx);
+        });
+      });
+    }
+
+    function openTxDetail(tx) {
+      const isIn = tx.type === 'in';
+      openSheet(isIn ? '收款账单详情' : '付款账单详情', `
+        <div class="detail-list">
+          <div class="detail-row">
+            <span class="detail-label">金额</span>
+            <span class="detail-val" style="color:${isIn ? '#0f9d58' : '#111827'};font-size:17px;">
+              ${isIn ? '+' : '-'} ${formatUS(tx.amount)}
+            </span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">类型</span>
+            <span class="detail-val">${isIn ? '客户付款（收入）' : '我的付款（支出）'}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">${isIn ? '付款方' : '收款方'}</span>
+            <span class="detail-val">${tx.name}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">结算币种</span>
+            <span class="detail-val">USD / US$ 结算</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">状态</span>
+            <span class="detail-val" style="color:#0f9d58;">交易完成</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">时间</span>
+            <span class="detail-val">${tx.time || '刚刚'}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">交易单号</span>
+            <span class="detail-val">US${String(tx.id).padStart(8, '0')}${Math.floor(1000 + Math.random() * 8999)}</span>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="closeAll();">关闭详情</button>
+      `);
+    }
+
+    function openIncomeReport() {
+      const t = computeTotals();
+      const inList = state.transactions.filter(tx => tx.type === 'in').slice(0, 4);
+      const recentHtml = inList.length
+        ? inList.map(tx => `
+            <div class="detail-row">
+              <span class="detail-label">${tx.name}</span>
+              <span class="detail-val" style="color:#0f9d58;">+${formatUS(tx.amount)}</span>
+            </div>
+          `).join('')
+        : `<div class="detail-row"><span class="detail-label">暂无入账</span><span class="detail-val">US$0.00</span></div>`;
+
+      openSheet('资金总收入报表', `
+        <div class="detail-list">
+          <div class="detail-row">
+            <span class="detail-label">累计资金总收入</span>
+            <span class="detail-val" style="color:#0070ba;font-size:17px;">${formatUSNumber(t.displayIncome)}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">客户付款入账</span>
+            <span class="detail-val" style="color:#0f9d58;">${formatUSNumber(t.displayIncome)}（${t.inCount} 笔）</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">我的付款支出</span>
+            <span class="detail-val">-${formatUSNumber(t.expense)}（${t.outCount} 笔）</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">净收入 / 可用余额</span>
+            <span class="detail-val" style="color:#0070ba;">${formatUSNumber(t.net)}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">结算币种</span>
+            <span class="detail-val">USD（US$）</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">账户状态</span>
+            <span class="detail-val" style="color:#0f9d58;">正常 · 可提现</span>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;font-size:14px;font-weight:700;color:#111827;">近期大额入账</div>
+        <div class="detail-list" style="margin-top:8px;">
+          ${recentHtml}
+        </div>
+
+        <button class="btn-primary" onclick="closeAll(); showToast('US$ 报表已导出（本地模拟）');">导出 US$ 收入报表</button>
+      `);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = $('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1700);
+    }
+
+    function openSheet(title, html) {
+      sheetTitle.textContent = title;
+      sheetContent.innerHTML = html;
+      overlay.classList.add('show');
+      sheet.classList.add('show');
+      drawer.classList.remove('show');
+    }
+
+    function closeAll() {
+      overlay.classList.remove('show');
+      sheet.classList.remove('show');
+      drawer.classList.remove('show');
+    }
+
+    overlay.addEventListener('click', closeAll);
+    $('sheetClose').addEventListener('click', closeAll);
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.filter = btn.dataset.filter;
+        saveState();
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderTransactions();
+      });
+    });
+
+    $('menuBtn').addEventListener('click', () => {
+      overlay.classList.add('show');
+      drawer.classList.add('show');
+    });
+
+    drawer.querySelectorAll('[data-menu]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.menu;
+        if (action === 'home') {
+          closeAll();
+          showToast('已在首页账单');
+        } else if (action === 'income') {
+          openIncomeReport();
+        } else if (action === 'history') {
+          const t = computeTotals();
+          openSheet('全部交易记录', `
+            <div class="detail-list">
+              <div class="detail-row"><span class="detail-label">客户付款笔数</span><span class="detail-val">${t.inCount} 笔（US$结算）</span></div>
+              <div class="detail-row"><span class="detail-label">我的付款笔数</span><span class="detail-val">${t.outCount} 笔（US$结算）</span></div>
+              <div class="detail-row"><span class="detail-label">累计总收入</span><span class="detail-val">${formatUSNumber(t.displayIncome)}</span></div>
+            </div>
+            <button class="btn-primary" onclick="closeAll();">返回</button>
+          `);
+        } else if (action === 'security') {
+          openSheet('安全中心', `
+            <div class="detail-list">
+              <div class="detail-row"><span class="detail-label">账户保护</span><span class="detail-val">已开启</span></div>
+              <div class="detail-row"><span class="detail-label">US$ 结算通道</span><span class="detail-val">正常</span></div>
+            </div>
+            <button class="btn-primary" onclick="showToast('安全检测完成');">一键安全检测</button>
+          `);
+        } else if (action === 'about') {
+          openSheet('关于账户', `
+            <div class="detail-list">
+              <div class="detail-row"><span class="detail-label">账户类型</span><span class="detail-val">${state.brand} 商业收款账户</span></div>
+              <div class="detail-row"><span class="detail-label">默认币种</span><span class="detail-val">US$（USD）</span></div>
+            </div>
+            <button class="btn-primary" onclick="closeAll();">知道了</button>
+          `);
+        }
+      });
+    });
+
+    $('bellBtn').addEventListener('click', () => {
+      const t = computeTotals();
+      openSheet('通知消息', `
+        <div class="detail-list">
+          <div class="detail-row">
+            <span class="detail-label">最新收款</span>
+            <span class="detail-val">${formatUS(state.amount)} · ${state.sender}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">资金总收入</span>
+            <span class="detail-val" style="color:#0070ba;">${formatUSNumber(t.displayIncome)}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">结算币种</span>
+            <span class="detail-val">US$ (USD)</span>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="closeAll(); showToast('已全部标记为已读');">全部已读</button>
+      `);
+    });
+
+    $('receiptCard').addEventListener('click', () => {
+      openSheet('账单详情', `
+        <div class="detail-list">
+          <div class="detail-row"><span class="detail-label">收款金额</span><span class="detail-val" style="color:#0070ba;font-size:16px;">${formatUS(state.amount)}</span></div>
+          <div class="detail-row"><span class="detail-label">当前状态</span><span class="detail-val" style="color:#0f9d58;">已到账</span></div>
+          <div class="detail-row"><span class="detail-label">付款方</span><span class="detail-val">${state.sender}</span></div>
+          <div class="detail-row"><span class="detail-label">结算方式</span><span class="detail-val">US$（USD）</span></div>
+          <div class="detail-row"><span class="detail-label">交易单号</span><span class="detail-val">US${Math.floor(1000000000 + Math.random() * 9000000000)}</span></div>
+        </div>
+        <button class="btn-primary" onclick="closeAll();">返回首页</button>
+      `);
+    });
+
+    $('overviewCard').addEventListener('click', openIncomeReport);
+
+   function renderQrPattern(seed) {
+      const cells = [];
+      const size = 13;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const corner = (r < 3 && c < 3) || (r < 3 && c > 9) || (r > 9 && c < 3);
+          let on = false;
+          if (corner) on = !(r === 1 && (c === 1 || c === 11));
+          if (!corner) {
+            const hash = (r * 31 + c * 17 + seed * 13) % 7;
+            on = hash < 3;
+          }
+          cells.push(`<div class="qr-cell ${on ? 'on' : ''}"></div>`);
+        }
+      }
+      return cells.join('');
+    }
+
+    function renderReceivePaySheet() {
+      const isCollect = state.receiveTab === 'collect';
+      const barcodeHtml = Array.from({ length: 44 }).map((_, i) => {
+        const w = ((i * 7 + state.qrPattern) % 4) + 2;
+        return `<div class="bar-line" style="width:${w}px;opacity:${i % 2 === 0 ? 1 : 0.75};"></div>`;
+      }).join('');
+
+      openSheet('收付款', `
+        <div class="tabs">
+          <button class="tab-btn ${isCollect ? 'active' : ''}" id="tabCollect">收款</button>
+          <button class="tab-btn ${!isCollect ? 'active' : ''}" id="tabPay">付款</button>
+        </div>
+        ${
+          isCollect
+            ? `
+              <div style="text-align:center;">
+                <div style="font-size:14px;color:#6b7280;">当前展示收款金额</div>
+                <div style="font-size:28px;font-weight:700;color:#0070ba;margin-top:4px;">${formatUS(state.amount)}</div>
+                <div class="qr-box"><div class="qr-grid">${renderQrPattern(state.qrPattern + 3)}</div></div>
+                <div style="font-size:13px;color:#6b7280;">${state.brand} · US$ 美元收款码</div>
+                <button class="btn-primary" id="refreshQrBtn">刷新二维码</button>
+              </div>
+            `
+            : `
+              <div style="text-align:center;">
+                <div style="font-size:14px;color:#6b7280;">付款码（US$ 结算）</div>
+                <div class="barcode">${barcodeHtml}</div>
+                <div style="font-size:14px;color:#374151;letter-spacing:1px;">**** **** ${String(1000 + (state.qrPattern % 8999))}</div>
+                <button class="btn-primary" id="refreshQrBtn">刷新付款码</button>
+              </div>
+            `
+        }
+      `);
+
+      $('tabCollect').addEventListener('click', () => { state.receiveTab = 'collect'; renderReceivePaySheet(); });
+      $('tabPay').addEventListener('click', () => { state.receiveTab = 'pay'; renderReceivePaySheet(); });
+      $('refreshQrBtn').addEventListener('click', () => {
+        state.qrPattern += 1;
+        renderReceivePaySheet();
+        showToast('已刷新');
+      });
+    }
+
+    $('btnReceivePay').addEventListener('click', renderReceivePaySheet);
+
+    function renderBankCardSheet() {
+      const cardsHtml = state.cards.length
+        ? state.cards.map(c => `
+          <div class="card-item">
+            <div>
+              <div>${c.bank}</div>
+              <div class="card-item-sub">USD 结算账户 · •••• ${c.tail}</div>
+            </div>
+            <button class="mini-delete" onclick="removeCard(${c.id})">移除</button>
+          </div>
+        `).join('')
+        : `<div style="font-size:14px;color:#6b7280;margin-bottom:10px;">暂未添加银行卡</div>`;
+
+      openSheet('添加卡或银行账户', `
+        ${cardsHtml}
+        <div style="margin-top:12px;">
+          <label style="font-size:13px;color:#374151;">银行名称</label>
+          <input class="input-field" id="newCardBank" value="US Bank (USD)" />
+        </div>
+        <div style="margin-top:10px;">
+          <label style="font-size:13px;color:#374151;">卡号后4位</label>
+          <input class="input-field" id="newCardTail" value="${Math.floor(1000 + Math.random() * 8999)}" maxlength="4" />
+        </div>
+        <button class="btn-primary" id="addCardBtn">添加银行卡</button>
+      `);
+
+      $('addCardBtn').addEventListener('click', () => {
+        const bank = ($('newCardBank').value || 'US Bank').trim();
+        const tail = ($('newCardTail').value || '8888').trim().slice(-4);
+        state.cards.push({ id: Date.now(), bank, tail });
+        saveState();
+        renderBankCardSheet();
+        showToast('已添加 US$ 账户');
+      });
+    }
+
+    window.removeCard = function (id) {
+      state.cards = state.cards.filter(c => c.id !== id);
+      saveState();
+      renderBankCardSheet();
+      showToast('已移除');
+    };
+
+    $('btnBankCard').addEventListener('click', renderBankCardSheet);
+
+    function renderTransferCNSheet() {
+      const methods = ['US Bank USD(模拟)', 'Wise USD(模拟)', 'US Wire(模拟)'];
+      openSheet('US结算 / 跨境转出', `
+        <div class="detail-list">
+          <div class="detail-row">
+            <span class="detail-label">可转出余额</span>
+            <span class="detail-val" style="color:#0070ba;">${formatUSNumber(computeTotals().net)}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">结算币种</span>
+            <span class="detail-val">US$（USD 美元）</span>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <label style="font-size:13px;color:#374151;">转出金额（US$）</label>
+          <input class="input-field" id="transferAmountInput" value="500" />
+        </div>
+
+        <div style="margin-top:12px;">
+          <label style="font-size:13px;color:#374151;">结算通道</label>
+          <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
+            ${methods.map(m => `
+              <button class="tab-btn ${state.transferMethod === m ? 'active' : ''}"
+                style="border:1px solid #d1d5db;flex:1;min-width:96px;"
+                onclick="setTransferMethod('${m}')">${m}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div style="margin-top:10px;font-size:13px;color:#0f9d58;" id="transferPreview">
+          预计结算：US$500.00 USD
+        </div>
+
+        <button class="btn-primary" id="doTransferBtn">确认转出</button>
+      `);
+
+      $('transferAmountInput').addEventListener('input', (e) => {
+        const num = parseUS(e.target.value);
+        $('transferPreview').textContent = `预计结算：${formatUSNumber(num)} USD`;
+      });
+
+      $('doTransferBtn').addEventListener('click', () => {
+        const btn = $('doTransferBtn');
+        btn.textContent = '处理中...';
+        btn.disabled = true;
+        setTimeout(() => {
+          btn.textContent = '转出成功';
+          showToast(`已通过 ${state.transferMethod} 结算`);
+          setTimeout(closeAll, 700);
+        }, 600);
+      });
+    }
+
+    window.setTransferMethod = function (m) {
+      state.transferMethod = m;
+      renderTransferCNSheet();
+    };
+
+    $('btnTransferCN').addEventListener('click', renderTransferCNSheet);
+
+    $('btnMore').addEventListener('click', () => {
+      openSheet('更多功能', `
+        <div class="more-grid">
+          <button class="more-tile" onclick="openIncomeReport()">💵 资金总收入</button>
+          <button class="more-tile" onclick="closeAll(); showToast('已切换至 US$ 账单列表');">📄 US$ 交易记录</button>
+          <button class="more-tile" onclick="showToast('US$ 结算通道正常');">🌐 US结算状态</button>
+          <button class="more-tile" onclick="showToast('账户安全状态正常');">🛡️ 安全设置</button>
+          <button class="more-tile" onclick="showToast('${state.brand} 已是最新版本');">ℹ️ 关于${state.brand}</button>
+          <button class="more-tile" onclick="closeAll(); showToast('已返回账单首页');">🏠 返回首页</button>
+        </div>
+      `);
+    });
+
+    /* 长按顶部品牌打开隐藏面板 */
+    let pressTimer = null;
+    const brandBtn = $('brandBtn');
+
+    function startPress() {
+      clearTimeout(pressTimer);
+      pressTimer = setTimeout(() => {
+        openSecretEditor();
+      }, 800);
+    }
+    function cancelPress() { clearTimeout(pressTimer); }
+
+    brandBtn.addEventListener('touchstart', startPress, { passive: true });
+    brandBtn.addEventListener('touchend', cancelPress);
+    brandBtn.addEventListener('touchcancel', cancelPress);
+    brandBtn.addEventListener('touchmove', cancelPress);
+    brandBtn.addEventListener('mousedown', startPress);
+    brandBtn.addEventListener('mouseup', cancelPress);
+    brandBtn.addEventListener('mouseleave', cancelPress);
+
+    brandBtn.addEventListener('click', (e) => {
+      if (e.detail === 1) showToast(`${state.brand} · US$ 账户`);
+    });
+
+    /* 直接长按主卡片头像，快捷选照片上传 */
+    const quickFileInput = $('quickAvatarFile');
+    let avatarPressTimer = null;
+
+    function triggerQuickUpload(e) {
+      if (e) e.stopPropagation();
+      quickFileInput.value = '';
+      quickFileInput.click();
+    }
+
+    quickFileInput.addEventListener('change', async () => {
+      const file = quickFileInput.files && quickFileInput.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageToDataURL(file, 256);
+        state.avatarPhoto = dataUrl;
+        saveState();
+        renderMainCard();
+        showToast('主卡头像照片已更新');
+      } catch (err) {
+        showToast('照片读取失败，请重试');
+      }
+    });
+
+    const displayAvatarEl = $('displayAvatar');
+    displayAvatarEl.addEventListener('touchstart', (e) => {
+      e.stopPropagation();
+      clearTimeout(avatarPressTimer);
+      avatarPressTimer = setTimeout(() => triggerQuickUpload(), 650);
+    }, { passive: true });
+    displayAvatarEl.addEventListener('touchend', () => clearTimeout(avatarPressTimer));
+    displayAvatarEl.addEventListener('touchmove', () => clearTimeout(avatarPressTimer));
+    displayAvatarEl.addEventListener('mousedown', (e) => {
+      e.stopPropagation();
+      clearTimeout(avatarPressTimer);
+      avatarPressTimer = setTimeout(() => triggerQuickUpload(), 650);
+    });
+    displayAvatarEl.addEventListener('mouseup', () => clearTimeout(avatarPressTimer));
+    displayAvatarEl.addEventListener('mouseleave', () => clearTimeout(avatarPressTimer));
+
+    /* ===== 隐藏编辑面板 ===== */
+    const secretEditor = $('secretEditor');
+    let tempCardAvatar = '';
+    let tempDrawerAvatar = '';
+    let tempTopAvatar = '';
+
+    function setPreviewBox(el, dataUrl, fallbackText) {
+      el.innerHTML = '';
+      if (dataUrl) {
+        const img = document.createElement('img');
+        img.src = dataUrl;
+        el.appendChild(img);
+      } else {
+        el.textContent = fallbackText;
+      }
+    }
+
+    function refreshSecretPreviews() {
+      setPreviewBox($('previewCardAvatar'), tempCardAvatar, (state.avatar || 'JB').toUpperCase());
+      setPreviewBox($('previewDrawerAvatar'), tempDrawerAvatar, (state.avatar || 'JB').toUpperCase());
+      setPreviewBox($('previewTopAvatar'), tempTopAvatar, '顶栏');
+    }
+
+    function openSecretEditor() {
+      $('editBrand').value = state.brand || '';
+      $('editAvatar').value = state.avatar || '';
+      $('editAmount').value = state.amount || '';
+      $('editSubtitle').value = state.subtitle || '';
+      $('editSender').value = state.sender || '';
+      $('editManualIncome').value = state.manualTotalIncome || '';
+
+      tempCardAvatar = state.avatarPhoto || '';
+      tempDrawerAvatar = state.drawerAvatarPhoto || '';
+      tempTopAvatar = state.topAvatarPhoto || '';
+      refreshSecretPreviews();
+
+      const container = $('editTxContainer');
+      container.innerHTML = state.transactions.map((tx, idx) => `
+        <div class="edit-tx-row" data-idx="${idx}">
+          <div class="edit-tx-line">
+            <input type="text" class="tx-edit-name" value="${tx.name}" placeholder="姓名/商户" />
+            <input type="text" class="tx-edit-amount" value="${tx.amount}" placeholder="US$金额" />
+            <select class="tx-edit-type">
+              <option value="in" ${tx.type === 'in' ? 'selected' : ''}>客户付款</option>
+              <option value="out" ${tx.type === 'out' ? 'selected' : ''}>我的付款</option>
+            </select>
+          </div>
+          <div class="edit-tx-line" style="grid-template-columns: 1.4fr 1fr 0.9fr; margin-top:6px;">
+            <input type="text" class="tx-edit-time" value="${tx.time || ''}" placeholder="时间" />
+            <input type="text" class="tx-edit-note" value="${tx.note || ''}" placeholder="备注" />
+            <button class="secret-btn gray" onclick="removeTx(${idx})">删除</button>
+          </div>
+        </div>
+      `).join('');
+
+      secretEditor.classList.add('show');
+    }
+
+    /* 头像文件选择 */
+    $('uploadCardAvatar').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        tempCardAvatar = await compressImageToDataURL(file, 256);
+        refreshSecretPreviews();
+        showToast('主卡照片已载入，点“保存并隐藏”生效');
+      } catch (err) { showToast('读取失败'); }
+      e.target.value = '';
+    });
+
+    $('uploadDrawerAvatar').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        tempDrawerAvatar = await compressImageToDataURL(file, 256);
+        refreshSecretPreviews();
+        showToast('账户照片已载入，点“保存并隐藏”生效');
+      } catch (err) { showToast('读取失败'); }
+      e.target.value = '';
+    });
+
+    $('uploadTopAvatar').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        tempTopAvatar = await compressImageToDataURL(file, 160);
+        refreshSecretPreviews();
+        showToast('顶栏照片已载入，点“保存并隐藏”生效');
+      } catch (err) { showToast('读取失败'); }
+      e.target.value = '';
+    });
+
+    $('clearCardAvatar').addEventListener('click', () => {
+      tempCardAvatar = '';
+      refreshSecretPreviews();
+    });
+    $('clearDrawerAvatar').addEventListener('click', () => {
+      tempDrawerAvatar = '';
+      refreshSecretPreviews();
+    });
+    $('clearTopAvatar').addEventListener('click', () => {
+      tempTopAvatar = '';
+      refreshSecretPreviews();
+    });
+
+    window.removeTx = function (idx) {
+      state.transactions.splice(idx, 1);
+      saveState();
+      renderOverview();
+      renderTransactions();
+      openSecretEditor();
+    };
+
+    $('btnSaveSecret').addEventListener('click', () => {
+      state.brand = $('editBrand').value.trim() || 'Pay钱包';
+      state.avatar = $('editAvatar').value.trim() || 'P';
+      state.amount = formatUS($('editAmount').value);
+      state.subtitle = $('editSubtitle').value.trim() || '您收到了一笔付款。';
+      state.sender = $('editSender').value.trim() || '来自John Pierre Eruera Black';
+      const manualVal = $('editManualIncome').value.trim();
+      state.manualTotalIncome = manualVal ? formatUS(manualVal) : '';
+
+      state.avatarPhoto = tempCardAvatar;
+      state.drawerAvatarPhoto = tempDrawerAvatar;
+      state.topAvatarPhoto = tempTopAvatar;
+
+      const rows = $('editTxContainer').querySelectorAll('.edit-tx-row');
+      const updated = [];
+      rows.forEach((row, idx) => {
+        const old = state.transactions[idx] || {};
+        const name = row.querySelector('.tx-edit-name').value.trim() || old.name || 'Client';
+        const amount = formatUS(row.querySelector('.tx-edit-amount').value);
+        const type = row.querySelector('.tx-edit-type').value;
+        const time = row.querySelector('.tx-edit-time').value.trim() || old.time || '刚刚';
+        const note = row.querySelector('.tx-edit-note').value.trim() || (type === 'in' ? '客户付款' : '我的付款');
+        updated.push({
+          id: old.id || (idx + 100),
+          name,
+          amount,
+          type,
+          time,
+          note
+        });
+      });
+
+      state.transactions = updated;
+      saveState();
+      renderMainCard();
+      renderOverview();
+      renderTransactions();
+      secretEditor.classList.remove('show');
+      showToast('已保存并隐藏');
+    });
+
+    $('btnResetData').addEventListener('click', () => {
+      state = cloneDefault();
+      saveState();
+      renderMainCard();
+      renderOverview();
+      renderTransactions();
+      openSecretEditor();
+      showToast('已重置默认 US$ 账单');
+    });
+
+    secretEditor.addEventListener('click', (e) => {
+      if (e.target === secretEditor) {
+        secretEditor.classList.remove('show');
+      }
+    });
+
+    window.openIncomeReport = openIncomeReport;
+
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.filter === state.filter);
+    });
+    renderMainCard();
+    renderOverview();
+    renderTransactions();
+  </script>
+<div class="demo-watermark"><span>DEMO 演示</span></div>
+</body>
+</html>
